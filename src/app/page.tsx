@@ -2,6 +2,10 @@ import { prisma } from "@/lib/db/prisma";
 import Header from "@/components/layout/Header";
 import Link from "next/link";
 
+// Siempre renderizar en el servidor, nunca cachear estáticamente
+// (necesita DB en tiempo real para el ranking y el contador de partidas)
+export const dynamic = "force-dynamic";
+
 // ── Daily tema rotation (fallback if no DailyTema in DB) ─────────────────────
 
 const TEMA_ROTATION = [
