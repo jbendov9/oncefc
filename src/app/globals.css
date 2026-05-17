@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  /* OnceFC brand colors */
+  --color-navy: #0f2d6b;
+  --color-navy-light: #1a56db;
+  --color-navy-soft: #4f86f7;
+  --color-lime: #c8f135;
+  --color-field: #1b4332;
+  --color-surface: #f5f7fa;
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: #111827;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

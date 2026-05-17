@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+
+  friendsFrom  Friendship[]       @relation("friendFrom")
+  friendsTo    Friendship[]       @relation("friendTo")
+  draftSessions DraftParticipant[]
+  stats        UserStats?
+  accounts     Account[]
+  sessions     Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Friendship {
+  id        String       @id @default(cuid())
+  fromId    String
+  toId      String
+  status    FriendStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  from User @relation("friendFrom", fields: [fromId], references: [id])
+  to   User @relation("friendTo", fields: [toId], references: [id])
+
+  @@unique([fromId, toId])
+}
+
+enum FriendStatus {
+  PENDING
+  ACCEPTED
+}
+
+model UserStats {
+  userId      String @id
+  draftWins   Int    @default(0)
+  draftPlayed Int    @default(0)
+  totalPoints Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model DraftRoom {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  status    RoomStatus @default(WAITING)
+  tema      String
+  temaDesc  String
+  liga      String     @default("todas")
+  solo      Boolean    @default(false)
+  createdAt DateTime   @default(now())
+
+  participants DraftParticipant[]
+}
+
+enum RoomStatus {
+  WAITING
+  FORMING
+  VOTING
+  FINISHED
+}
+
+model DraftParticipant {
+  id        String  @id @default(cuid())
+  roomId    String
+  userId    String
+  formation Json
+  points    Int     @default(0)
+  submitted Boolean @default(false)
+
+  room DraftRoom @relation(fields: [roomId], references: [id])
+  user User      @relation(fields: [userId], references: [id])
+
+  @@unique([roomId, userId])
+}
+
+model Player {
+  id          Int     @id
+  name        String
+  club        String
+  liga        String
+  nationality String
+  position    String
+  foot        String
+  imageUrl    String?
+  season      Int     @default(2024)
+  rating      Float?
+
+  @@index([liga, foot, position])
+}
+
+model DailyTema {
+  id     String   @id @default(cuid())
+  date   DateTime @default(now()) @unique
+  slug   String
+  title  String
+  desc   String
+  filter Json
+}
